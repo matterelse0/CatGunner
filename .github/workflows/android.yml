@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p desktop/build
           find app/src/main/java desktop/src -name "*.java" ! -name "MainActivity.java" > sources.txt
-          javac -encoding UTF-8 -d desktop/build @sources.txt
+          javac -encoding UTF-8 --release 8 -d desktop/build @sources.txt
           jar --create --file CatForest-desktop.jar --main-class com.catforest.desktop.DesktopLauncher -C desktop/build .
 
       - name: Publish APK to release "latest"
