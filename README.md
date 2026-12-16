@@ -13,6 +13,18 @@
 Требования: JDK 17 (идёт в комплекте с Android Studio), Android SDK Platform 34.
 `minSdk 21`, ориентация портретная, полноэкранный режим, `abiFilters armeabi-v7a, arm64-v8a`.
 
+## Десктоп-версия (тест без телефона и эмулятора)
+
+`desktop/` содержит shim-слой `android.*` поверх `java.awt` — тот же `GameView`
+запускается в обычном окне на ПК, мышь работает как тач, прогресс хранится
+в `~/.catforest_desktop/`. Android-модуль это не затрагивает (MainActivity не участвует).
+
+- **Windows:** `desktop\run.bat` (нужен JDK 11+, `javac` в PATH)
+- **Linux/Mac:** `./desktop/run.sh`
+
+Или скачайте готовый `CatForest-desktop.jar` из раздела Releases и запустите
+`java -jar CatForest-desktop.jar`.
+
 ## Структура
 
 ```
@@ -31,6 +43,9 @@ app/src/main/
     ├── FloatingText.java   — пул всплывающих цифр урона (48 шт.)
     ├── GoldenCrow.java     — золотая ворона с бонусами
     └── GameButton.java     — кнопки интерфейса, рисуемые на Canvas
+desktop/src/
+├── android/…               — shim android.graphics/view/content поверх java.awt
+└── com/catforest/desktop/  — DesktopLauncher (JFrame + мышь как тач)
 ```
 
 ## Механики

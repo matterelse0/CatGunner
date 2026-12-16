@@ -29,6 +29,13 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
+      - name: Build desktop jar
+        run: |
+          mkdir -p desktop/build
+          find app/src/main/java desktop/src -name "*.java" ! -name "MainActivity.java" > sources.txt
+          javac -encoding UTF-8 -d desktop/build @sources.txt
+          jar --create --file CatForest-desktop.jar --main-class com.catforest.desktop.DesktopLauncher -C desktop/build .
+
       - name: Publish APK to release "latest"
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,5 +43,11 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest \
             app/build/outputs/apk/debug/app-debug.apk \
-            --title "Cat Forest: Idle Gunner — APK" \
-            --notes "Свежая сборка из main. Скачайте app-debug.apk на телефон и установите (разрешите установку из неизвестных источников)."
+            --title "Cat Forest: Idle Gunner — сборки" \
+            --notes "app-debug.apk — для Android (скачать на телефон и установить). CatForest-desktop.jar — для ПК (нужна Java 11+): java -jar CatForest-desktop.jar" \
+            --latest
+
+      - name: Publish desktop jar to release "latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload latest CatForest-desktop.jar --clobber
