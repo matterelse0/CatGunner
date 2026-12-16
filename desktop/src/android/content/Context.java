@@ -16,6 +16,8 @@ import java.util.Properties;
  */
 public class Context {
 
+    public static final int MODE_PRIVATE = 0;
+
     private final Resources resources = new Resources();
 
     public Resources getResources() {
