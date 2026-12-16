@@ -153,7 +153,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
         W = width;
         H = height;
-        layout();
+        layoutGame();
         tree.setup(gs, treeCX, treeCY, treeR);
     }
 
@@ -171,7 +171,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
 
     // ---------- раскладка ----------
 
-    private void layout() {
+    private void layoutGame() {
         if (W <= 0 || H <= 0) return;
         treeCX = W / 2f;
         treeCY = H * 0.30f;
