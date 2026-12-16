@@ -30,6 +30,23 @@ public class Projectile {
     }
 
     public void update(float dt, GameView view) {
+        // автонаводка: плавный доворат скорости на дерево
+        if (view.tree.maxHp > 0) {
+            float tx = view.tree.x - x;
+            float ty = view.tree.y - view.tree.radius * 0.2f - y;
+            float dist = (float) Math.sqrt(tx * tx + ty * ty);
+            if (dist > 1f) {
+                float speed = (float) Math.sqrt(vx * vx + vy * vy);
+                float lerp = Math.min(1f, 4f * dt);
+                float nvx = vx + (tx / dist * speed - vx) * lerp;
+                float nvy = vy + (ty / dist * speed - vy) * lerp;
+                float nlen = (float) Math.sqrt(nvx * nvx + nvy * nvy);
+                if (nlen > 1f) {
+                    vx = nvx / nlen * speed;
+                    vy = nvy / nlen * speed;
+                }
+            }
+        }
         x += vx * dt;
         y += vy * dt;
         float dx = x - view.tree.x;

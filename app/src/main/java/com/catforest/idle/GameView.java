@@ -190,6 +190,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         for (int i = 0; i < GameState.SLOT_COUNT; i++) {
             cats[i].x = slotX[i];
             cats[i].y = slotY[i];
+            cats[i].homeX = slotX[i];
+            cats[i].homeY = slotY[i];
+            cats[i].targetX = slotX[i];
+            cats[i].targetY = slotY[i];
         }
 
         float pad = 5 * S;
@@ -408,21 +412,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
             addText(treeCX, treeCY - tree.radius * 2.1f,
                     "Дерево ур." + gs.treeLevel + "!", 0xFF69F0AE, 14 * S, 1.2f);
         }
-    }
-
-    private void tapAttack(float tx, float ty) {
-        gs.totalTaps++;
-        boolean crit = gs.rnd.nextDouble() < gs.critChance();
-        double dmg = gs.tapDamage() * (crit ? gs.critMult() : 1);
-        addRage(4);
-        for (Cat cat : cats) if (cat.level > 0) cat.cooldown = Math.max(0, cat.cooldown - 0.12);
-        spawnBurst(tx, ty, crit);
-        boolean killed = tree.damage(dmg);
-        hitTreeCoins(dmg);
-        addText(tx, ty - 14 * S, GameState.fmt(dmg),
-                crit ? 0xFFFF7043 : 0xFFFFFFFF, crit ? 14 * S : 11 * S, 0.8f);
-        if (crit) shake = Math.max(shake, 5 * S);
-        if (killed) onTreeKilled();
     }
 
     private void buyCat() {
@@ -671,15 +660,21 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         float dy = ty - tree.y;
         float tr = tree.radius * 1.5f;
         if (dx * dx + dy * dy < tr * tr) {
-            tapAttack(tx, ty);
+            gs.addRage(2);
+            spawnRing(tx, ty, 0xFFFFD54F);
             return;
         }
 
         for (int i = 0; i < GameState.SLOT_COUNT; i++) {
+            if (cats[i].level == 0) continue;
+            float sr = slotR * 1.4f;
             float ddx = tx - slotX[i];
             float ddy = ty - slotY[i];
-            float sr = slotR * 1.3f;
-            if (ddx * ddx + ddy * ddy < sr * sr && cats[i].level > 0) {
+            boolean nearSlot = ddx * ddx + ddy * ddy < sr * sr;
+            float cdx = tx - cats[i].x;
+            float cdy = ty - cats[i].y;
+            boolean nearCat = cdx * cdx + cdy * cdy < sr * sr;
+            if (nearSlot || nearCat) {
                 dragSlot = i;
                 dragX = tx;
                 dragY = ty;
@@ -837,8 +832,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         tp.setColor(0x99FFFFFF);
         tp.setTextSize(9 * S);
         c.drawText("Срублено деревьев: " + gs.treesFelled
-                        + "  •  Боссов: " + gs.bossesBeaten
-                        + "  •  Тапов: " + gs.totalTaps,
+                        + "  •  Боссов: " + gs.bossesBeaten,
                 W / 2f, 58 * S, tp);
         tp.setTextAlign(Paint.Align.LEFT);
     }

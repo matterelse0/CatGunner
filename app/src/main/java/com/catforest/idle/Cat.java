@@ -14,6 +14,9 @@ public class Cat {
     public int level; // 0 = пустой слот
     public int slot;
     public float x, y;
+    public float homeX, homeY;
+    public float targetX, targetY;
+    public double wanderTimer;
     public double cooldown;
     public float recoil, muzzle;
 
@@ -48,6 +51,11 @@ public class Cat {
         this.level = level;
         this.x = x;
         this.y = y;
+        this.homeX = x;
+        this.homeY = y;
+        this.targetX = x;
+        this.targetY = y;
+        this.wanderTimer = Math.random() * 2;
         this.cooldown = 0.4 + Math.random() * 0.4;
         recoil = 0;
         muzzle = 0;
@@ -56,7 +64,9 @@ public class Cat {
     public void update(float dt, Tree tree, GameState gs, GameView view) {
         recoil = Math.max(0, recoil - dt * 5);
         muzzle = Math.max(0, muzzle - dt * 6);
-        if (level <= 0 || tree.maxHp <= 0 || tree.hp <= 0) return;
+        if (level <= 0 || tree.maxHp <= 0) return;
+        wander(dt, gs, view);
+        if (tree.hp <= 0) return;
         cooldown -= dt;
         if (cooldown > 0) return;
 
@@ -68,6 +78,31 @@ public class Cat {
         muzzle = 1;
         recoil = 1;
         view.addRage(1.5);
+    }
+
+    /** Кот сам бродит вокруг своего слота, между делом не переставая стрелять. */
+    private void wander(float dt, GameState gs, GameView view) {
+        wanderTimer -= dt;
+        float dx = targetX - x;
+        float dy = targetY - y;
+        float dist2 = dx * dx + dy * dy;
+        if (wanderTimer <= 0 || dist2 < 9f) {
+            wanderTimer = 1.0 + gs.rnd.nextDouble() * 2.2;
+            float rx = (gs.rnd.nextFloat() - 0.5f) * 84f * view.S;
+            float ry = (gs.rnd.nextFloat() - 0.5f) * 40f * view.S;
+            targetX = homeX + rx;
+            targetY = homeY + ry;
+            dx = targetX - x;
+            dy = targetY - y;
+            dist2 = dx * dx + dy * dy;
+        }
+        float dist = (float) Math.sqrt(dist2);
+        if (dist > 1f) {
+            float step = 26 * view.S * dt;
+            float k = Math.min(1f, step / dist);
+            x += dx * k;
+            y += dy * k;
+        }
     }
 
     private void shoot(Tree tree, GameState gs, GameView view) {
