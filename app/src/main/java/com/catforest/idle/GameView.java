@@ -726,7 +726,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private void drawFrame(Canvas c) {
         c.save();
         if (shake > 0.2f) {
-            c.translate((gs.rnd.nextFloat() - 0.5f) * shake, (gs.rnd.nextFloat() - 0.5f) * shake);
+            c.translate((gs.rnd.nextFloat() - 0.5f) * (float) shake,
+                    (gs.rnd.nextFloat() - 0.5f) * (float) shake);
         }
 
         p.setStyle(Paint.Style.FILL);
